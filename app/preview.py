@@ -7,14 +7,15 @@ from fastapi.responses import PlainTextResponse
 from .main import app
 from .db import MODE
 
+public_demo = os.environ.get("PUBLIC_DEMO") == "1"
 password = os.environ.get("PREVIEW_PASSWORD", "")
-if MODE != "demo" or len(password) < 24:
+if MODE != "demo" or (not public_demo and len(password) < 24):
     raise RuntimeError("Protected preview requires demo mode and a strong PREVIEW_PASSWORD")
 expected = ("barior:" + password).encode("utf-8")
 
 @app.middleware("http")
 async def require_preview_access(request, call_next):
-    if request.url.path != "/health":
+    if not public_demo and request.url.path != "/health":
         header = request.headers.get("authorization", "")
         scheme, _, encoded = header.partition(" ")
         try:

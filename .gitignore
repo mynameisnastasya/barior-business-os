@@ -1,7 +1,8 @@
 .env
-.venv/
+*.db
+*.db-*
 __pycache__/
+.pytest_cache/
+.venv/
+backups/
 *.pyc
-data/
-*.sqlite*
-artifacts/

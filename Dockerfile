@@ -1,9 +1,10 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && useradd -u 10001 -m -s /usr/sbin/nologin barior && mkdir -p /app/data && chown barior:barior /app/data
-COPY . .
-ENV PYTHONUNBUFFERED=1 BARIOR_HOST=0.0.0.0 BARIOR_PORT=8080
-EXPOSE 8080
+RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home --uid 10001 barior
+COPY app ./app
+COPY static ./static
 USER barior
-CMD ["python","server.py"]
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
